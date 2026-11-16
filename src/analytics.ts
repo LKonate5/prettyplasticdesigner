@@ -6,6 +6,12 @@
 //   facade_designer_export          a file was exported (export_format, product_id)
 //   facade_designer_sample_request  a sample request was sent from the designer (product_id)
 //   facade_designer_quote_request   a quote request was sent from the designer (product_id)
+//   facade_designer_design_tiles    one per colour+tint in the design, sent together with an export or a
+//                                   request (product_id, colour, shade, tiles, design_action). Shows which
+//                                   tiles, colours and tints people design with, for stock planning.
+//                                   GA4 only reports these parameters once they are registered as custom
+//                                   dimensions (product_id, colour, shade, design_action) and a custom
+//                                   metric (tiles), see the marketing dashboard's docs/SETUP.md.
 const MEASUREMENT_ID = 'G-Z0CELBG9LE';
 
 /** Only the production designer reports; previews and local builds would pollute the numbers. */
@@ -137,6 +143,47 @@ export function initAnalytics(): void {
   script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
   document.head.appendChild(script);
   initMetaConsent();
+}
+
+export type DesignAction = 'export' | 'sample_request' | 'quote_request';
+export interface DesignTilesSource {
+  rows: ReadonlyArray<{ material: { colour: string; shade: string }; count: number }>;
+}
+
+/** One entry per colour+tint used in the design; tiles cover the whole project (all repeats). */
+export function designTileEvents(
+  productId: string,
+  schedule: DesignTilesSource,
+  repeat: number,
+  action: DesignAction,
+): AnalyticsParams[] {
+  const times = Number.isFinite(repeat) && repeat >= 1 ? Math.round(repeat) : 1;
+  return schedule.rows
+    .filter((r) => r.count > 0)
+    .map((r) => ({
+      product_id: productId,
+      colour: r.material.colour,
+      shade: r.material.shade,
+      tiles: r.count * times,
+      design_action: action,
+    }));
+}
+
+/** Tells GA4 which colours and tints the design uses (one small event per colour+tint). */
+export function trackDesignTiles(
+  productId: string,
+  schedule: DesignTilesSource,
+  repeat: number,
+  action: DesignAction,
+): void {
+  for (const params of designTileEvents(productId, schedule, repeat, action)) {
+    // GA4 only: the Meta pixel gets the three headline events, not one event per colour.
+    try {
+      window.gtag?.('event', 'facade_designer_design_tiles', { ...params, tool: 'facade_designer' });
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 /** Best-effort analytics: tracking must never interrupt a design or export. */

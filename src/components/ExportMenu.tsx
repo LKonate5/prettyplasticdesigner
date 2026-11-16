@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { trackDesignerEvent } from '../analytics';
+import { trackDesignerEvent, trackDesignTiles } from '../analytics';
 import type { Cell, Layout, PatternConfig, ProductOptions, ProductSpec } from '../core/types';
 import type { Order, Schedule } from '../core/schedule';
 import type { DesignState } from '../core/state/reducer';
@@ -119,6 +119,7 @@ export function ExportMenu({
         product_id: ctx.product.id,
         export_format: format,
       });
+      trackDesignTiles(ctx.product.id, ctx.schedule, ctx.order.repeat, 'export');
       // Every format is a silent download, so let Pretty Plastic know it
       // happened, with a picture of the design. Best-effort — the visitor's
       // file already downloaded fine regardless of this.
