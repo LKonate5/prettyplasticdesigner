@@ -38,6 +38,11 @@ describe('lead email content', () => {
     expect(withLead(lead, 'Body')).toContain('Project phase: Tender');
   });
 
+  it('includes the phone number only when given', () => {
+    expect(withLead(lead, 'Body')).not.toContain('Phone:');
+    expect(withLead({ ...lead, phone: '+31 6 12345678' }, 'Body')).toContain('Phone: +31 6 12345678');
+  });
+
   it('adds project details to export notifications', () => {
     const { design, product, schedule } = fixtures();
     const { body } = exportNotificationEmail(lead, 'PDF spec sheet', product, schedule, design);

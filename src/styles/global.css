@@ -555,6 +555,32 @@ table.schedule {
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
 }
 
+.phone-row {
+  display: flex;
+  gap: 8px;
+}
+
+.phone-row > input[type='tel'] {
+  flex: 1;
+  min-width: 0;
+}
+
+.dial-picker {
+  position: relative;
+  flex: 0 0 112px;
+}
+
+.dial-picker .dial-input {
+  width: 100%;
+  cursor: pointer;
+}
+
+.dial-options {
+  right: auto;
+  width: 280px;
+  max-width: calc(100vw - 48px);
+}
+
 .country-option {
   width: 100%;
   display: grid;

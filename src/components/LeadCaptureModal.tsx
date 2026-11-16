@@ -3,6 +3,16 @@ import { createPortal } from 'react-dom';
 import type { ExportLead, LeadRequestContext, SampleProductSelection } from '../embed/email';
 import type { MaterialId, ProductId } from '../core/types';
 import { COUNTRIES } from '../data/countries';
+import {
+  DEFAULT_DIAL_COUNTRY,
+  DIAL_COUNTRIES,
+  DIAL_COUNTRIES_ORDERED,
+  dialLabel,
+  formatPhone,
+  isPlausiblePhone,
+  parsePhone,
+  type DialCountry,
+} from '../data/dialCodes';
 import { MATERIALS } from '../data/palette';
 import { PRODUCT_LIST } from '../data/products';
 import { STR } from '../strings';
@@ -21,6 +31,7 @@ const stripRequestDetails = (lead: ExportLead): ExportLead => ({
   firstName: lead.firstName,
   lastName: lead.lastName,
   email: lead.email,
+  phone: lead.phone,
   company: lead.company,
   projectName: lead.projectName,
   projectSizeM2: lead.projectSizeM2,
@@ -75,6 +86,9 @@ export function LeadCaptureModal({
   const [firstName, setFirstName] = useState(initialLead?.firstName ?? '');
   const [lastName, setLastName] = useState(initialLead?.lastName ?? '');
   const [email, setEmail] = useState(initialLead?.email ?? '');
+  const initialPhone = useMemo(() => parsePhone(initialLead?.phone), [initialLead?.phone]);
+  const [phoneCountry, setPhoneCountry] = useState(initialPhone.countryCode);
+  const [phoneNumber, setPhoneNumber] = useState(initialPhone.number);
   const [company, setCompany] = useState(initialLead?.company ?? '');
   const [projectName, setProjectName] = useState(initialLead?.projectName ?? '');
   const [projectSize, setProjectSize] = useState(
@@ -108,10 +122,12 @@ export function LeadCaptureModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const projectSizeM2 = Number(projectSize);
+    const dial = DIAL_COUNTRIES.find((c) => c.code === phoneCountry)?.dial ?? '';
     const lead: ExportLead = {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       email: email.trim(),
+      phone: formatPhone(dial, phoneNumber) || undefined,
       company: company.trim(),
       projectName: projectName.trim() || undefined,
       projectSizeM2,
@@ -130,6 +146,11 @@ export function LeadCaptureModal({
     }
     if (!EMAIL_RE.test(lead.email)) {
       setError(STR.exportLeadInvalidEmail);
+      return;
+    }
+
+    if (lead.phone && !isPlausiblePhone(dial, phoneNumber)) {
+      setError(STR.exportLeadInvalidPhone);
       return;
     }
 
@@ -218,6 +239,21 @@ export function LeadCaptureModal({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
+        </div>
+        <div className="field">
+          <label htmlFor="lead-phone">{STR.phone}</label>
+          <div className="phone-row">
+            <DialCodePicker value={phoneCountry} onChange={setPhoneCountry} />
+            <input
+              id="lead-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              placeholder={STR.phoneExample}
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+            />
+          </div>
         </div>
         <div className="field">
           <label htmlFor="lead-company">{STR.company}</label>
@@ -383,6 +419,90 @@ function toggleSampleMaterial(
     if (total >= SAMPLE_MATERIAL_MAX) return selection;
     return { ...selection, materialIds: [...selection.materialIds, materialId] };
   });
+}
+
+/** Flag + calling code selector that opens a searchable list (type a country name or digits). */
+function DialCodePicker({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (countryCode: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const selected: DialCountry =
+    DIAL_COUNTRIES.find((c) => c.code === value) ??
+    DIAL_COUNTRIES.find((c) => c.code === DEFAULT_DIAL_COUNTRY) ??
+    DIAL_COUNTRIES[0];
+  const matches = useMemo(() => {
+    const q = searchableCountryText(query.replace(/^\+/, '').trim());
+    if (!q) return DIAL_COUNTRIES_ORDERED;
+    return DIAL_COUNTRIES_ORDERED.filter((c) =>
+      searchableCountryText(`${c.name} ${c.code}`).includes(q) || c.dial.startsWith(q),
+    );
+  }, [query]);
+
+  const close = () => {
+    setOpen(false);
+    setQuery('');
+  };
+
+  return (
+    <div className="dial-picker">
+      <input
+        type="text"
+        role="combobox"
+        aria-label={STR.phoneCountryLabel}
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls="lead-dial-options"
+        autoComplete="off"
+        className="dial-input"
+        placeholder={STR.phoneCountryPlaceholder}
+        value={open ? query : `${selected.flag} ${dialLabel(selected.dial)}`}
+        onFocus={() => setOpen(true)}
+        onBlur={close}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setOpen(true);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && open && matches.length > 0) {
+            e.preventDefault();
+            onChange(matches[0].code);
+            close();
+          }
+        }}
+      />
+      {open && (
+        <div id="lead-dial-options" className="country-options dial-options" role="listbox">
+          {matches.length > 0 ? (
+            matches.map((c) => (
+              <button
+                key={c.code}
+                type="button"
+                className="country-option"
+                role="option"
+                aria-selected={c.code === selected.code}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  onChange(c.code);
+                  close();
+                }}
+              >
+                <span className="country-flag">{c.flag}</span>
+                <span>{c.name}</span>
+                <span className="country-code">{dialLabel(c.dial)}</span>
+              </button>
+            ))
+          ) : (
+            <div className="country-option empty">{STR.countryNoResults}</div>
+          )}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function CountryCombobox({

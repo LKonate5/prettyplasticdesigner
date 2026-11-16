@@ -14,6 +14,8 @@ export interface ExportLead {
   firstName: string;
   lastName: string;
   email: string;
+  /** International format, e.g. "+31 6 12345678". Optional. */
+  phone?: string;
   company: string;
   projectName?: string;
   /** Façade area of the project — asked on every form, so Pretty Plastic knows its size. */
@@ -51,6 +53,7 @@ export interface LeadRequestContext {
 function leadLines(lead: ExportLead): string[] {
   return [
     `From: ${lead.firstName} ${lead.lastName} ; ${lead.email} ; ${lead.company}`,
+    lead.phone ? `Phone: ${lead.phone}` : '',
     lead.projectName ? `Project name: ${lead.projectName}` : '',
     `Project size: ${lead.projectSizeM2} m²`,
     lead.projectPhase ? `Project phase: ${lead.projectPhase}` : '',
