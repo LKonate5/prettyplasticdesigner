@@ -26,9 +26,9 @@ export interface ExportContext {
 type Format = 'png' | 'jpeg' | 'pdf' | 'laying';
 
 const FORMATS: Array<{ id: Format; label: string; note: string }> = [
-  { id: 'png', label: 'PNG', note: 'Image of your wall' },
-  { id: 'jpeg', label: 'JPG', note: 'Image of your wall' },
-  { id: 'pdf', label: 'PDF: render + tile spec sheet', note: 'Wall picture and tile list for quoting' },
+  { id: 'png', label: 'PNG', note: 'Clean image of your wall, no legend' },
+  { id: 'jpeg', label: 'JPG', note: 'Clean image of your wall, no legend' },
+  { id: 'pdf', label: 'PDF: render + tile spec sheet', note: 'Page 1 clean render, page 2 tile list for quoting' },
   { id: 'laying', label: 'PDF: laying plan', note: 'A3: which tile goes where' },
 ];
 
@@ -85,7 +85,7 @@ export function ExportMenu({
           const { exportRaster } = await import('../export/raster');
           const ext = format === 'jpeg' ? 'jpg' : 'png';
           const r = await exportRaster(scene, format, RASTER_PX_PER_MM, `${name}.${ext}`, {
-            legend: ctx.schedule,
+            // No legend: the file must be usable as-is as a texture in a model.
             maxEdge: RASTER_MAX_EDGE,
           });
           if (r.clamped) setMsg(`Image export was capped at ${RASTER_MAX_EDGE} px on the long edge.`);

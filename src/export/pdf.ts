@@ -6,9 +6,9 @@ import { renderRaster } from './raster';
 import type { SceneInput } from './svg';
 
 /**
- * One-page A4 spec sheet: header, the wall render, a specification table and
- * the material schedule. jsPDF + autotable — the whole sheet is one image and
- * two tables.
+ * Two-page A4 spec sheet. Page 1 is the clean wall render (no legend or
+ * tables over it, so it can be used as-is); page 2 holds the specification
+ * table and the material schedule. jsPDF + autotable.
  */
 export async function exportPdf(
   scene: SceneInput,
@@ -39,7 +39,7 @@ export async function exportPdf(
   // a huge lossless full-wall bitmap while tables and text remain vector.
   const jpeg = await renderPdfJpeg(scene);
   const boxY = 28;
-  const boxMaxH = 96;
+  const boxMaxH = 230;
   const aspect = schedule.wallW / schedule.wallH;
   let imgW = contentW;
   let imgH = imgW / aspect;
@@ -57,10 +57,22 @@ export async function exportPdf(
     boxY + imgH + 5,
   );
 
-  // Specification table
-  const specStart = boxY + imgH + 9;
+  drawFooter(doc, pageW, margin);
+
+  // Page 2: specification table + material schedule, kept apart from the render
+  doc.addPage();
+  doc.setFillColor(28, 28, 30);
+  doc.rect(0, 0, pageW, 22, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.text('Pretty Plastic ; Specification', margin, 10);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text(`${product.name}   ·   ${dateLabel}`, margin, 16.5);
+
   autoTable(doc, {
-    startY: specStart,
+    startY: 30,
     theme: 'plain',
     styles: { fontSize: 9, cellPadding: 1.2 },
     body: specRows(product, options, schedule, repeat),
@@ -93,7 +105,12 @@ export async function exportPdf(
     },
   });
 
-  // Footer
+  drawFooter(doc, pageW, margin);
+
+  doc.save(filename);
+}
+
+function drawFooter(doc: jsPDF, pageW: number, margin: number): void {
   const footY = 285;
   doc.setDrawColor(222, 219, 212);
   doc.line(margin, footY - 4, pageW - margin, footY - 4);
@@ -105,8 +122,6 @@ export async function exportPdf(
     margin,
     footY + 4,
   );
-
-  doc.save(filename);
 }
 
 function specRows(product: ProductSpec, options: ProductOptions, s: Schedule, repeat: number): string[][] {
