@@ -137,7 +137,7 @@ export interface EmailAttachment {
  */
 export async function designPhoto(
   scene: SceneInput,
-  schedule: Schedule,
+  _schedule?: Schedule,
 ): Promise<EmailAttachment | undefined> {
   try {
     const [{ renderEmailPhoto }, { baseName }] = await Promise.all([
@@ -145,7 +145,7 @@ export async function designPhoto(
       import('../export/download'),
     ]);
     const name = baseName(scene.product.id, scene.layout.rows, scene.layout.cols);
-    return (await renderEmailPhoto(scene, schedule, `${name}.jpg`)) ?? undefined;
+    return (await renderEmailPhoto(scene, `${name}.jpg`)) ?? undefined;
   } catch {
     // Best-effort attachment. Stale-chunk failures after a deploy are handled
     // in ExportMenu / main.tsx (this path must not reload mid-flow).

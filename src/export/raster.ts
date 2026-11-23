@@ -1,11 +1,9 @@
-import type { Schedule } from '../core/schedule';
 import { downloadBlob } from './download';
 import { buildSceneSvg, type SceneInput } from './svg';
 
 const MAX_EDGE = 8192; // Safari caps canvas dimensions ~8k; clamp the long edge.
 
 interface RasterOptions {
-  legend?: Schedule;
   maxEdge?: number;
   quality?: number;
 }
@@ -79,10 +77,6 @@ export async function renderRaster(
   const svg = await buildSceneSvg(scene, { mm: false });
   const canvas = await svgToCanvas(svg, pxW, pxH);
   const out = format === 'jpeg' ? withWhiteGround(canvas) : canvas;
-  if (opts.legend) {
-    const { drawLegend } = await import('./legend');
-    drawLegend(out.getContext('2d')!, opts.legend, pxW);
-  }
   const blob = await canvasToBlob(
     out,
     format === 'jpeg' ? 'image/jpeg' : 'image/png',
@@ -157,16 +151,15 @@ const PHOTO_ATTEMPTS = [
 ];
 
 /**
- * A JPEG of the design (with colour legend) small enough to attach to the
+ * A clean JPEG of the design (no legend; the design link carries the quantities) small enough to attach to the
  * emails sent to Pretty Plastic. Returns null if it can't be made small enough.
  */
 export async function renderEmailPhoto(
   scene: SceneInput,
-  legend: Schedule,
   filename: string,
 ): Promise<{ filename: string; contentBase64: string } | null> {
   for (const attempt of PHOTO_ATTEMPTS) {
-    const { blob } = await renderRaster(scene, 'jpeg', 1, { legend, ...attempt });
+    const { blob } = await renderRaster(scene, 'jpeg', 1, attempt);
     const contentBase64 = await blobToBase64(blob);
     if (contentBase64.length <= PHOTO_MAX_BASE64) return { filename, contentBase64 };
   }
