@@ -13,6 +13,7 @@ import type { TextureMap } from '../render/textures';
 import { STR } from '../strings';
 import { DimensionInputs } from './DimensionInputs';
 import { ExportMenu } from './ExportMenu';
+import { countFormSent } from '../counts';
 import { LeadCaptureModal } from './LeadCaptureModal';
 import { ModeToggle } from './ModeToggle';
 import { PaletteGrid } from './PaletteGrid';
@@ -230,6 +231,8 @@ export function ControlPanel({
           initialLead={lead}
           onSubmit={(next, cacheLead) => {
             setLead(cacheLead);
+            // Sample and quote requests are only sent after the preview: RequestButtons counts those.
+            if (pendingLead.request.mode === 'generic') countFormSent('download');
             const onReady = pendingLead.onReady;
             setPendingLead(null);
             onReady(next);

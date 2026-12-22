@@ -12,6 +12,8 @@
 //                                   GA4 only reports these parameters once they are registered as custom
 //                                   dimensions (product_id, colour, shade, design_action) and a custom
 //                                   metric (tiles), see the marketing dashboard's docs/SETUP.md.
+import { initCounts } from './counts';
+
 const MEASUREMENT_ID = 'G-Z0CELBG9LE';
 
 /** Only the production designer reports; previews and local builds would pollute the numbers. */
@@ -143,6 +145,7 @@ export function initAnalytics(): void {
   script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
   document.head.appendChild(script);
   initMetaConsent();
+  initCounts();
 }
 
 export type DesignAction = 'export' | 'sample_request' | 'quote_request';

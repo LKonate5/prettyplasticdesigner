@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { trackDesignerEvent, trackDesignTiles } from '../analytics';
+import { countFormSent } from '../counts';
 import type { Order, Schedule } from '../core/schedule';
 import type { DesignState } from '../core/state/reducer';
 import type { ProductSpec } from '../core/types';
@@ -94,6 +95,7 @@ export function RequestButtons({
     setSampleStatus({ kind: 'busy' });
     const result = await submitEmail(subject, body, await designPhoto(scene, schedule));
     if (result.ok) {
+      countFormSent('sample');
       trackDesignerEvent('facade_designer_sample_request', { product_id: product.id });
       trackDesignTiles(product.id, schedule, order.repeat, 'sample_request');
       setSampleStatus({ kind: 'sent' });
@@ -108,6 +110,7 @@ export function RequestButtons({
     setQuoteStatus({ kind: 'busy' });
     const result = await submitEmail(subject, body, await designPhoto(scene, schedule));
     if (result.ok) {
+      countFormSent('quote');
       trackDesignerEvent('facade_designer_quote_request', { product_id: product.id });
       trackDesignTiles(product.id, schedule, order.repeat, 'quote_request');
       setQuoteStatus({ kind: 'sent' });

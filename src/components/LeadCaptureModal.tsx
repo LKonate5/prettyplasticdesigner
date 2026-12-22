@@ -16,6 +16,7 @@ import {
 import { MATERIALS } from '../data/palette';
 import { PRODUCT_LIST } from '../data/products';
 import { STR } from '../strings';
+import { countFormStarted } from '../counts';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SAMPLE_MATERIAL_MAX = 5;
@@ -199,6 +200,7 @@ export function LeadCaptureModal({
         noValidate
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
+        onInput={() => countFormStarted(request.mode === 'generic' ? 'download' : request.mode)}
       >
         <h3>{STR.exportLeadTitle}</h3>
         <p className="note" style={{ marginBottom: 2 }}>
