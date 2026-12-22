@@ -169,13 +169,47 @@ export function designTileEvents(
     }));
 }
 
-/** Tells GA4 which colours and tints the design uses (one small event per colour+tint). */
+// The marketing dashboard also receives each design straight from the tool, so its "What people design with"
+// view does not depend on GA4 (custom definitions, cookie consent). One small message per design: the product
+// and the tiles per colour + tint. No cookies, no personal data, no design file.
+const DASHBOARD_COLLECT_URL = 'https://prettyplasticdashboard.vercel.app/api/collect';
+
+/** The message the dashboard receives for one exported or requested design; null when it has no tiles. */
+export function designPayload(
+  productId: string,
+  schedule: DesignTilesSource,
+  repeat: number,
+  action: DesignAction,
+): { kind: 'design'; action: DesignAction; product: string; tiles: { colour: string; shade: string; tiles: number }[] } | null {
+  const tiles = designTileEvents(productId, schedule, repeat, action).map((e) => ({
+    colour: String(e.colour),
+    shade: String(e.shade),
+    tiles: Number(e.tiles),
+  }));
+  return tiles.length ? { kind: 'design', action, product: productId, tiles } : null;
+}
+
+function sendToDashboard(payload: object): void {
+  try {
+    const body = JSON.stringify(payload);
+    if (navigator.sendBeacon?.(DASHBOARD_COLLECT_URL, new Blob([body], { type: 'text/plain' }))) return;
+    void fetch(DASHBOARD_COLLECT_URL, { method: 'POST', body, mode: 'no-cors', keepalive: true, headers: { 'content-type': 'text/plain' } }).catch(() => {});
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Tells GA4 which colours and tints the design uses (one small event per colour+tint), and the dashboard the whole design. */
 export function trackDesignTiles(
   productId: string,
   schedule: DesignTilesSource,
   repeat: number,
   action: DesignAction,
 ): void {
+  if (typeof window !== 'undefined' && TRACKED_HOSTS.some((re) => re.test(window.location.hostname))) {
+    const payload = designPayload(productId, schedule, repeat, action);
+    if (payload) sendToDashboard(payload);
+  }
   for (const params of designTileEvents(productId, schedule, repeat, action)) {
     // GA4 only: the Meta pixel gets the three headline events, not one event per colour.
     try {

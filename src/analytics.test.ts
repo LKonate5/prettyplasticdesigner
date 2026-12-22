@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { designTileEvents } from './analytics';
+import { designPayload, designTileEvents } from './analytics';
 
 const schedule = {
   rows: [
@@ -18,5 +18,22 @@ describe('designTileEvents', () => {
   });
   it('treats a missing repeat as one', () => {
     expect(designTileEvents('first-one', schedule, NaN, 'quote_request')[0].tiles).toBe(120);
+  });
+});
+
+describe('designPayload', () => {
+  it('sends the dashboard one message per design with its tiles per colour+tint', () => {
+    expect(designPayload('basic-third', schedule, 3, 'sample_request')).toEqual({
+      kind: 'design',
+      action: 'sample_request',
+      product: 'basic-third',
+      tiles: [
+        { colour: 'green', shade: 'dark', tiles: 360 },
+        { colour: 'ochre', shade: 'medium', tiles: 90 },
+      ],
+    });
+  });
+  it('sends nothing for an empty design', () => {
+    expect(designPayload('first-one', { rows: [] }, 1, 'export')).toBeNull();
   });
 });
