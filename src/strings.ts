@@ -146,7 +146,7 @@ export const STR = {
   company: 'Company',
   projectDetails: 'Project details',
   projectName: 'Project name (optional)',
-  projectSizeM2: 'Façade area for Pretty Plastic in your project (m²) *',
+  projectSizeM2: 'Pretty Plastic façade area (m²) *',
   projectPhase: 'Project phase',
   projectPhasePlaceholder: 'Select a phase (optional)',
   phaseConcept: 'Concept',
