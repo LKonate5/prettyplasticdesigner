@@ -71,15 +71,12 @@ export function LeadCaptureModal({
   formatLabel,
   request,
   initialLead,
-  defaultSizeM2,
   onSubmit,
   onCancel,
 }: {
   formatLabel: string;
   request: LeadRequestContext;
   initialLead: ExportLead | null;
-  /** Prefills project size from the current wall until the visitor enters their own. */
-  defaultSizeM2: number;
   onSubmit: (lead: ExportLead, cacheLead: ExportLead) => void;
   onCancel: () => void;
 }) {
@@ -91,9 +88,8 @@ export function LeadCaptureModal({
   const [phoneNumber, setPhoneNumber] = useState(initialPhone.number);
   const [company, setCompany] = useState(initialLead?.company ?? '');
   const [projectName, setProjectName] = useState(initialLead?.projectName ?? '');
-  const [projectSize, setProjectSize] = useState(
-    String(initialLead?.projectSizeM2 ?? defaultSizeM2),
-  );
+  // Never prefilled from the wall on screen: the visitor types their real project size.
+  const [projectSize, setProjectSize] = useState(String(initialLead?.projectSizeM2 ?? ''));
   const [projectPhase, setProjectPhase] = useState(initialLead?.projectPhase ?? '');
   const [quoteProducts, setQuoteProducts] = useState<ProductId[]>(
     request.quoteDefaults?.productIds ?? [],
@@ -280,6 +276,7 @@ export function LeadCaptureModal({
           <input
             id="lead-project-size"
             type="number"
+            required
             min={1}
             step={1}
             value={projectSize}

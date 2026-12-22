@@ -146,7 +146,7 @@ export const STR = {
   company: 'Company',
   projectDetails: 'Project details',
   projectName: 'Project name (optional)',
-  projectSizeM2: 'Project size (m²)',
+  projectSizeM2: 'Façade area for Pretty Plastic in your project (m²) *',
   projectPhase: 'Project phase',
   projectPhasePlaceholder: 'Select a phase (optional)',
   phaseConcept: 'Concept',
@@ -169,7 +169,7 @@ export const STR = {
   sampleColoursTotalHint: 'Select up to 5 colours/shades in total.',
   exportLeadSubmit: 'Continue',
   exportLeadCancel: 'Cancel',
-  exportLeadRequired: 'Please fill in first name, last name, email, company and project size.',
+  exportLeadRequired: 'Please fill in first name, last name, email, company and façade area.',
   exportLeadInvalidEmail: 'Please enter a valid email address.',
   quoteLeadRequired: 'Please select at least one product.',
   sampleLeadRequired:

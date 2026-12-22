@@ -228,7 +228,6 @@ export function ControlPanel({
           formatLabel={pendingLead.label}
           request={pendingLead.request}
           initialLead={lead}
-          defaultSizeM2={order.onWallM2}
           onSubmit={(next, cacheLead) => {
             setLead(cacheLead);
             const onReady = pendingLead.onReady;
